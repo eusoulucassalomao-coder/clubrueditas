@@ -49,7 +49,7 @@
       // pede o próximo logo depois da virada do relógio do servidor
       timer = setTimeout(refresh, Math.max(500, endsAt - (Date.now() + offset) + 300));
     }catch(e){
-      if(e.code === "unauthorized" || e.status === 401){ logout("La sesión venció. Ingresá nuevamente."); return; }
+      if(e.code === "unauthorized" || e.status === 401){ logout(window.kt("tSessionOver")); return; }
       fails++; if(fails >= 2) $("warn").hidden = false;
       timer = setTimeout(refresh, 4000);
     }
@@ -68,10 +68,13 @@
       tok = await F.auth("tablet", $("tEmail").value.trim(), $("tPass").value);
       try{ localStorage.setItem(TK, tok); }catch(x){}
       $("tPass").value = ""; start();
-    }catch(err){ m.textContent = err.message; $("tPass").value = ""; }
+    }catch(err){ m.textContent = window.kerr(err); $("tPass").value = ""; }
   });
   $("off").onclick = () => logout("");
   document.addEventListener("visibilitychange", () => { if(!document.hidden && tok) refresh(); });
+  // O tablet começa em espanhol; depois guarda o idioma escolhido.
+  let chosen = ""; try{ chosen = localStorage.getItem("club-la-ruedita-k-lang") || ""; }catch(e){}
+  if(!chosen) window.kSetLang("es");
   if(tok) start();
 
   // ---- cupom do cliente: a câmera do tablet lê o QR, o cliente confirma ----
@@ -112,7 +115,7 @@
       // se ninguém confirmar, volta sozinho para o QR
       clearTimeout(closeTimer); closeTimer = setTimeout(closeOv, 40000);
     }catch(e){
-      if(e.status === 401){ closeOv(); logout("La sesión venció. Ingresá nuevamente."); return; }
+      if(e.status === 401){ closeOv(); logout(kt("tSessionOver")); return; }
       $v("ovMsg").textContent = e.message; busyCheck = false;
     }
   }
@@ -169,7 +172,8 @@
     }catch(e){ $v("ovMsg").textContent = e.message; }
     btn.disabled = false;
   };
-  document.querySelectorAll("#ov .langbtn").forEach(b => b.addEventListener("click", () => { window.kSetLang(b.dataset.lang); }));
-  window.__kOnLang = () => { if(!$v("ov").hidden){ if(current) renderCurrent(); else { $v("ovCancel").textContent = kt("tCancel"); } } };
-  window.kApply();
+  document.querySelectorAll(".langbtn").forEach(b => b.addEventListener("click", () => { window.kSetLang(b.dataset.lang); }));
+  const applyAria = () => $v("qr").setAttribute("aria-label", kt("tQrAria"));
+  window.__kOnLang = () => { applyAria(); $v("loginMsg").textContent = ""; if(!$v("ov").hidden){ if(current) renderCurrent(); else { $v("ovCancel").textContent = kt("tCancel"); } } };
+  window.kApply(); applyAria();
 })();

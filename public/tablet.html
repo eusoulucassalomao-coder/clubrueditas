@@ -20,7 +20,6 @@
   .brand b{font-family:var(--serif);font-weight:400;font-size:clamp(20px,3.2vw,32px);color:#f4e3b0;letter-spacing:.02em}
   .lead{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.8vw,42px);line-height:1.15;color:#fff}
   .lead em{font-style:normal;color:var(--gold2)}
-  .lead-pt{margin:-4px 0 0;font-size:clamp(15px,2.2vw,22px);color:#f4e3b0;opacity:.9}
   .qrbox{background:#fff;border-radius:26px;padding:clamp(10px,1.8vh,22px);box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 6px rgba(233,196,106,.35);width:min(44vh,78vw);aspect-ratio:1}
   .qrbox svg{display:block;width:100%;height:100%}
   .bar{width:min(44vh,78vw);height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -28,12 +27,11 @@
   /* Botão do cupom: logo abaixo do QR, grande e sempre à vista */
   .couponbtn{width:min(44vh,78vw);min-width:260px;border:0;background:linear-gradient(180deg,#f0d27f,#c9a227);color:#14261a;font:inherit;font-weight:800;font-size:clamp(18px,2.6vw,28px);padding:clamp(12px,2vh,18px) 26px;border-radius:18px;cursor:pointer;line-height:1.2;box-shadow:0 10px 30px rgba(201,162,39,.3)}
   .couponbtn:active{transform:scale(.98)}
-  .couponbtn small{display:block;font-weight:600;opacity:.75;font-size:.58em;margin-top:3px}
   .hint{margin:0;font-size:clamp(13px,1.7vw,18px);opacity:.8}
   .steps{display:flex;gap:clamp(10px,2vw,28px);flex-wrap:wrap;justify-content:center;font-size:clamp(12px,1.5vw,17px)}
   .steps span{padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(233,196,106,.25)}
   /* telas baixas (computador, tablet deitado): tira o que é secundário para o essencial caber */
-  @media (max-height:820px){.lead-pt,.steps,.hint{display:none}}
+  @media (max-height:820px){.steps,.hint{display:none}}
   @media (max-height:640px){.lead{font-size:clamp(18px,3vw,28px)}.brand b{font-size:18px}}
   .off{position:fixed;top:10px;right:12px;opacity:.25;font-size:12px;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;z-index:5}
   .off:hover{opacity:.9}
@@ -47,6 +45,11 @@
   .lang{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.12)}
   .langbtn{border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border-radius:9px;cursor:pointer}
   .langbtn.on{background:#f4e3b0;color:#14261a}
+  /* seletor de idioma: no canto em telas largas, abaixo da marca em telas estreitas */
+  .lang.stage-lang{position:fixed;top:10px;left:12px;z-index:5}
+  @media (max-width:700px){.lang.stage-lang{position:static}}
+  .gate{text-align:center}
+  .gate .card{margin-top:14px}
   .rcard{width:100%;border-radius:24px;padding:26px 20px;color:#fff}
   .rcard.ok{background:#1d6b3c}.rcard.bad{background:#8a2a2a}
   .rcard .big{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:.04em}
@@ -64,28 +67,29 @@
 </head>
 <body>
 <div class="gate" id="gate">
+  <div class="lang gate-lang" role="group" aria-label="Idioma / Language"><button class="langbtn" type="button" data-lang="es">ES</button><button class="langbtn" type="button" data-lang="pt">PT</button><button class="langbtn" type="button" data-lang="en">EN</button></div>
   <form class="card" id="loginForm">
-    <h2>Tablet</h2><p class="sub">Ingresá con la cuenta de la caja para activar el QR</p>
+    <h2>Tablet</h2><p class="sub" data-i="tGateSub">Ingresá con la cuenta de la caja para activar el QR</p>
     <label for="tEmail">E-mail</label>
     <input id="tEmail" type="email" autocomplete="username" aria-label="E-mail">
-    <label for="tPass">Contraseña</label>
-    <input id="tPass" type="password" autocomplete="current-password" aria-label="Contraseña">
+    <label for="tPass" data-i="tPassword">Contraseña</label>
+    <input id="tPass" type="password" autocomplete="current-password" >
     <p class="msg err" id="loginMsg" role="alert"></p>
-    <button class="btn full" type="submit">Activar</button>
+    <button class="btn full" type="submit" data-i="tActivate">Activar</button>
   </form>
 </div>
 
 <main class="stage" id="stage" hidden>
   <div class="brand"><img src="assets/logo.webp" alt=""><b>Club La Ruedita</b></div>
-  <h1 class="lead">Escaneá y <em>sumá puntos</em><br>o canjeá tu premio</h1>
-  <p class="lead-pt">Escaneie e <b>some pontos</b> ou resgate seu prêmio</p>
+  <div class="lang stage-lang" role="group" aria-label="Idioma / Language"><button class="langbtn" type="button" data-lang="es">ES</button><button class="langbtn" type="button" data-lang="pt">PT</button><button class="langbtn" type="button" data-lang="en">EN</button></div>
+  <h1 class="lead"><span data-i="tLead1">Escaneá y</span> <em data-i="tLead2">sumá puntos</em><br><span data-i="tLead3">o canjeá tu premio</span></h1>
   <div class="qrbox" id="qr" role="img" aria-label="Código QR para registrar tu visita o canjear tu premio"></div>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-  <button class="couponbtn" id="couponBtn" type="button"><span data-i="tCoupon">Tengo un cupón</span><small>Tenho um cupom · I have a coupon</small></button>
-  <div class="steps"><span>1 · Escaneá el QR<br><small style="opacity:.7">Escaneie o QR</small></span><span>2 · Elegí visita o premio<br><small style="opacity:.7">Escolha visita ou prêmio</small></span><span>3 · Confirmá con el código de WhatsApp<br><small style="opacity:.7">Confirme com o código do WhatsApp</small></span></div>
-  <p class="hint">El QR cambia solo cada pocos segundos, por seguridad. · O QR muda sozinho a cada poucos segundos, por segurança.</p>
-  <button class="off" id="off" type="button">Salir</button>
-  <div class="warn" id="warn" hidden>Sin conexión… reintentando</div>
+  <button class="couponbtn" id="couponBtn" type="button"><span data-i="tCoupon">Tengo un cupón</span></button>
+  <div class="steps"><span data-i="tStep1">1 · Escaneá el QR</span><span data-i="tStep2">2 · Elegí visita o premio</span><span data-i="tStep3">3 · Confirmá con el código de WhatsApp</span></div>
+  <p class="hint" data-i="tHint">El QR cambia solo cada pocos segundos, por seguridad.</p>
+  <button class="off" id="off" type="button" data-i="tExit">Salir</button>
+  <div class="warn" id="warn" data-i="tOffline" hidden>Sin conexión… reintentando</div>
 </main>
 
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true">
@@ -116,7 +120,7 @@
 <script src="js/api.js?v=20261120m"></script>
 <script src="js/vendor/qrcode.js?v=20261120m"></script>
 <script src="js/vendor/jsQR.js?v=20261120m"></script>
-<script src="js/k-i18n.js?v=20261120m"></script>
-<script src="js/tablet.js?v=20261120m"></script>
+<script src="js/k-i18n.js?v=20261127b"></script>
+<script src="js/tablet.js?v=20261127b"></script>
 </body>
 </html>

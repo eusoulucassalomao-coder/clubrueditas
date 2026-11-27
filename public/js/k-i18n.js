@@ -2,6 +2,7 @@
 (function(){
   const D = {
     es: {
+      tLead1: "Escaneá y", tLead2: "sumá puntos", tLead3: "o canjeá tu premio", tStep1: "1 · Escaneá el QR", tStep2: "2 · Elegí visita o premio", tStep3: "3 · Confirmá con el código de WhatsApp", tHint: "El QR cambia solo cada pocos segundos, por seguridad.", tOffline: "Sin conexión… reintentando", tExit: "Salir", tQrAria: "Código QR para registrar tu visita o canjear tu premio", tGateSub: "Ingresá con la cuenta de la caja para activar el QR", tPassword: "Contraseña", tActivate: "Activar", tSessionOver: "La sesión venció. Ingresá nuevamente.",
       loading: "Un momento…", busy: "Un momento…",
       deadTitle: "Ese QR venció", deadMsg: "Escaneá de nuevo el código QR que está en la caja del local.", deadBack: "Volver al inicio",
       deadSession: "Pasó un rato. Escaneá de nuevo el QR de la caja.",
@@ -44,6 +45,7 @@
       tModeCam: "Escanear QR", tModeType: "Escribir código", tTypeTitle: "Escribí el código de tu cupón", tTypeSub: "Es el que aparece debajo del QR (ej.: P12345).", tCheck: "Validar código", tBadCode: "Revisá el código (ej.: P12345).", tNotFound: "NO VÁLIDO", tNotFoundSub: "Ese código no corresponde a ningún cupón del Club.", tNoCam: "No se pudo abrir la cámara. Permití el acceso en el navegador.", tBack: "Volver", tChecking: "Verificando…"
     },
     pt: {
+      tLead1: "Escaneie e", tLead2: "some pontos", tLead3: "ou resgate seu prêmio", tStep1: "1 · Escaneie o QR", tStep2: "2 · Escolha visita ou prêmio", tStep3: "3 · Confirme com o código do WhatsApp", tHint: "O QR muda sozinho a cada poucos segundos, por segurança.", tOffline: "Sem conexão… tentando de novo", tExit: "Sair", tQrAria: "Código QR para registrar sua visita ou resgatar seu prêmio", tGateSub: "Entre com a conta do caixa para ativar o QR", tPassword: "Senha", tActivate: "Ativar", tSessionOver: "A sessão venceu. Entre novamente.",
       loading: "Um momento…", busy: "Um momento…",
       deadTitle: "Esse QR venceu", deadMsg: "Escaneie de novo o código QR que está no caixa do restaurante.", deadBack: "Voltar ao início",
       deadSession: "Passou um tempo. Escaneie de novo o QR do caixa.",
@@ -85,6 +87,7 @@
       tModeCam: "Escanear QR", tModeType: "Digitar código", tTypeTitle: "Digite o código do seu cupom", tTypeSub: "É o que aparece embaixo do QR (ex.: P12345).", tCheck: "Validar código", tBadCode: "Confira o código (ex.: P12345).", tNotFound: "NÃO VÁLIDO", tNotFoundSub: "Esse código não corresponde a nenhum cupom do Clube.", tNoCam: "Não foi possível abrir a câmera. Permita o acesso no navegador.", tBack: "Voltar", tChecking: "Verificando…"
     },
     en: {
+      tLead1: "Scan and", tLead2: "earn points", tLead3: "or redeem your reward", tStep1: "1 · Scan the QR", tStep2: "2 · Choose visit or reward", tStep3: "3 · Confirm with the WhatsApp code", tHint: "The QR changes by itself every few seconds, for security.", tOffline: "No connection… retrying", tExit: "Sign out", tQrAria: "QR code to log your visit or redeem your reward", tGateSub: "Sign in with the cashier's account to turn on the QR", tPassword: "Password", tActivate: "Activate", tSessionOver: "Your session expired. Sign in again.",
       loading: "One moment…", busy: "One moment…",
       deadTitle: "That QR expired", deadMsg: "Scan the QR code at the restaurant's cashier again.", deadBack: "Back to start",
       deadSession: "It's been a while. Scan the cashier's QR again.",
