@@ -364,7 +364,8 @@ async function findCustomerLoose(r, value) {
 }
 // Emite e envia um código de 6 dígitos (no máximo 1 a cada 30 s e 3 por hora por cliente).
 async function issueOtp(r, c, purpose) {
-  if (!c || c.opted_out) return false;
+  // O código é pedido pelo próprio cliente (entrar/confirmar), por isso vale mesmo após um BAJA.
+  if (!c) return false;
   const recent = await many("otp_codes", [queryEqual("customer_id", c.id), queryOrderDesc("created_at")], 5);
   const lastMs = recent[0] ? Date.now() - new Date(recent[0].created_at) : Infinity;
   const lastHour = recent.filter(x => Date.now() - new Date(x.created_at) < 3600000).length;
@@ -383,6 +384,13 @@ async function checkOtp(c, code) {
   if (!sameSecret(otpHash(c.id, digits(code)), row.code_hash)) return false;
   await updateDocument("otp_codes", row.id, { used_at: isoNow() });
   return true;
+}
+// Digitar o código recebido no WhatsApp prova que o número é do cliente: marca como confirmado (não desfaz um BAJA).
+async function confirmWhatsApp(c) {
+  if (c.wa_confirmed_at) return c;
+  const now = isoNow();
+  await updateDocument("customers", c.id, { wa_confirmed_at: now });
+  return { ...c, wa_confirmed_at: now };
 }
 const expireCoupons = async r => { try { await rpc("fid_expire_coupons", { p_slug: r.slug }); } catch (_) {} };
 
@@ -513,7 +521,8 @@ module.exports = async function handler(req,res) {
       if(action==="register"&&tooMany(req,"register",12)) return slowDown(res);
       const c=await registerCustomer(r,body);
       if(action==="new_customer") return res.status(200).json({customer:{id:c.id,name:c.name,code:c.code}});
-      return res.status(200).json({customer:publicCustomer(c),token:c.access_token});
+      // Cadastro pelo app: a sessão só é entregue depois do código do WhatsApp (otp_verify).
+      return res.status(200).json({customer:{name:c.name,code:c.code},confirmationRequired:true});
     }
     if(action==="me"){
       await expireCoupons(r);
@@ -544,7 +553,8 @@ module.exports = async function handler(req,res) {
         return res.status(200).json({ok:true,message:"Si ese teléfono tiene cuenta, te enviamos un código por WhatsApp."});
       }
       if(!(await checkOtp(c,body.code))) return res.status(401).json({error:"invalid_code",message:"Código incorrecto o vencido."});
-      return res.status(200).json({customer:publicCustomer(c),token:c.access_token});
+      const confirmed=await confirmWhatsApp(c);
+      return res.status(200).json({customer:publicCustomer(confirmed),token:confirmed.access_token});
     }
 
     // ---- Tablet / QR (público, mas protegido pelo QR rotativo e pelo código do WhatsApp) ----
@@ -562,6 +572,7 @@ module.exports = async function handler(req,res) {
         return res.status(200).json({ok:true,message:"Si la cuenta existe, te enviamos un código por WhatsApp."});
       }
       if(!(await checkOtp(c,body.code))) return res.status(401).json({error:"invalid_code",message:"Código incorrecto o vencido."});
+      await confirmWhatsApp(c);
       return res.status(200).json({kc:custTokenMake(slug,c.id),firstName:String(c.name||"").trim().split(/\s+/)[0]||""});
     }
     if(action==="kiosk_me"||action==="kiosk_claim"||action==="kiosk_visit"){

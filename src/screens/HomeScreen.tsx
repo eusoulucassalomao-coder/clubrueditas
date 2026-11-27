@@ -41,6 +41,7 @@ interface HomeScreenProps {
   onSelectReward: (reward: RewardDefinition) => void;
   onOpenMemberCard: () => void;
   onOpenRegister: () => void;
+  onOpenLogin: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -56,6 +57,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onSelectReward,
   onOpenMemberCard,
   onOpenRegister,
+  onOpenLogin,
 }) => {
   const [desktopBannerHidden, setDesktopBannerHidden] = useState(false);
 
@@ -93,14 +95,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <BrandLogo variant="icon-only" size="md" />
             </div>
             <p className="text-base text-[#FAF7F0]/85 max-w-md">{t.home.guestText}</p>
-            <button
-              type="button"
-              onClick={onOpenRegister}
-              className="min-h-[52px] px-6 py-3 rounded-2xl bg-[#FACC15] hover:bg-[#EAB908] text-[#293622] text-base font-semibold inline-flex items-center justify-center gap-2 transition-colors self-start"
-            >
-              <UserPlus className="w-5 h-5" />
-              <span>{t.home.guestCta}</span>
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={onOpenRegister}
+                className="min-h-[52px] px-6 py-3 rounded-2xl bg-[#FACC15] hover:bg-[#EAB908] text-[#293622] text-base font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <UserPlus className="w-5 h-5" />
+                <span>{t.home.guestCta}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenLogin}
+                className="min-h-[52px] px-6 py-3 rounded-2xl border border-[#FAF7F0]/60 text-[#FAF7F0] hover:bg-[#FAF7F0]/10 text-base font-semibold inline-flex items-center justify-center transition-colors"
+              >
+                {t.home.guestLogin}
+              </button>
+            </div>
           </div>
         ) : (
         <div className="lg:col-span-7 rounded-3xl bg-[#4A5D3F] text-[#FAF7F0] p-6 sm:p-8 flex flex-col justify-between shadow-sm">

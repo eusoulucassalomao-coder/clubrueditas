@@ -8,6 +8,7 @@
   const APP_KEY = "club-la-ruedita-pwa-installed-v1";    // o app grava isto quando é aberto instalado
   const SECTIONS = ["load", "dead", "menu", "needqr", "register", "register-ok", "id", "otp", "visit", "visit-ok", "redeem", "coupon"];
   let session = "", kc = "", ident = "", goal = "", first = "", tick = 0, lastSend = 0, current = "load";
+  let signup = "";                                        // telefone de um cadastro novo aguardando o código
   let redeemData = null, couponData = null, regName = "", regCode = "", okData = null;
   const store = {
     get: k => { try{ return sessionStorage.getItem(k) || ""; }catch(e){ return ""; } },
@@ -122,9 +123,11 @@
     busy($("rgBtn"), true, "rBtn");
     try{
       const j = await F.register({ name, phone, birthday: birth, consent: true, waConsent: true });
-      try{ localStorage.setItem(TOKEN_KEY, j.token); }catch(x){}      // o app reconhece a conta sem pedir nada
       first = name.split(/\s+/)[0]; regName = first; regCode = j.customer.code;
-      renderRegOk(); show("register-ok");
+      // conta criada: falta confirmar o número com o código enviado por WhatsApp
+      signup = phone; $("otpIn").value = ""; $("otpMsg").textContent = ""; show("otp"); $("otpIn").focus();
+      try{ await F.otpRequest(signup); lastSend = Date.now(); }
+      catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? kt("tooMany") : kerr(x); }
     }catch(err){ m.textContent = err.status === 429 ? kt("tooMany") : kerr(err); }
     busy($("rgBtn"), false, "rBtn");
   });
@@ -138,10 +141,10 @@
     if(kc){ enter(); return; }
     $("idMsg").textContent = ""; show("id"); $("idIn").focus();
   }
-  $("goVisit").onclick = () => start("visit");
-  $("goRedeem").onclick = () => start("redeem");
+  $("goVisit").onclick = () => { signup = ""; start("visit"); };
+  $("goRedeem").onclick = () => { signup = ""; start("redeem"); };
   $("idBack").onclick = () => show("menu");
-  $("otpBack").onclick = () => { $("otpMsg").textContent = ""; show("id"); };
+  $("otpBack").onclick = () => { $("otpMsg").textContent = ""; if(signup){ signup = ""; show("menu"); } else show("id"); };
 
   function sessionDied(){ store.del(SS); store.del(KC); session = ""; kc = ""; $("deadMsg").textContent = kt("deadSession"); $("deadMsg").removeAttribute("data-i"); show("dead"); }
 
@@ -163,6 +166,11 @@
   });
   $("otpResend").onclick = async () => {
     if(Date.now() - lastSend < 30000){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = kt("waitResend"); return; }
+    if(signup){
+      try{ await F.otpRequest(signup); lastSend = Date.now(); $("otpMsg").className = "msg ok"; $("otpMsg").textContent = kt("resent"); }
+      catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? kt("tooMany") : kerr(x); }
+      return;
+    }
     const ok = await sendOtp(); $("otpMsg").className = "msg " + (ok ? "ok" : "err"); $("otpMsg").textContent = ok ? kt("resent") : $("idMsg").textContent;
   };
   $("otpForm").addEventListener("submit", async e => {
@@ -170,6 +178,15 @@
     const code = $("otpIn").value.replace(/\D/g, "");
     if(code.length !== 6){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = kt("errOtp6"); return; }
     busy($("otpBtn"), true, "otpBtn"); $("otpMsg").textContent = "";
+    if(signup){
+      try{
+        const j = await F.otpVerify(signup, code);
+        try{ localStorage.setItem(TOKEN_KEY, j.token); }catch(x){}      // o app reconhece a conta sem pedir nada
+        signup = ""; $("otpIn").value = ""; renderRegOk(); show("register-ok");
+      }catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? kt("tooMany") : kerr(x); }
+      busy($("otpBtn"), false, "otpBtn");
+      return;
+    }
     try{
       const j = await F.kioskOtpVerify(session, ident, code);
       kc = j.kc; kcSet(kc); first = j.firstName || "";

@@ -97,7 +97,7 @@ export interface RegisterPayload {
 export const fidApi = {
   config: () => call<ApiConfig>({ action: 'config' }),
   register: (payload: RegisterPayload) =>
-    call<{ customer: ApiCustomer; token: string }>({ action: 'register', ...payload }),
+    call<{ confirmationRequired: boolean }>({ action: 'register', ...payload }),
   me: (token: string) => call<ApiMe>({ action: 'me', token }),
   claim: (token: string, reward: string) =>
     call<{ redemption: { code: string; name: string; points?: number; pts?: number } }>({

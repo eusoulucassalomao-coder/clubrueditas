@@ -76,6 +76,7 @@ export interface TranslationDictionary {
     guestTitle: string;
     guestText: string;
     guestCta: string;
+    guestLogin: string;
     featuredRewardsTitle: string;
     featuredRewardsSub: string;
     recentActivityTitle: string;
@@ -264,6 +265,10 @@ export interface TranslationDictionary {
     recTitle: string;
     recSub: string;
     recSend: string;
+    confirmTitle: string;
+    confirmSub: string;
+    recResend: string;
+    recResent: string;
     recCodeLabel: string;
     recVerify: string;
     recSent: string;
@@ -392,6 +397,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       guestTitle: '¡Bienvenido a Club La Ruedita!',
       guestText: 'Creá tu cuenta gratis para tener tu tarjeta, tu código de socio y sumar puntos en cada visita.',
       guestCta: 'Crear mi cuenta',
+      guestLogin: 'Ya soy del club',
       featuredRewardsTitle: 'Beneficios destacados',
       featuredRewardsSub: 'Canjea tus puntos por experiencias artesanales en tienda.',
       recentActivityTitle: 'Actividad reciente',
@@ -635,6 +641,10 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       recTitle: 'Recuperá tu cuenta',
       recSub: 'Te enviamos un código por WhatsApp al teléfono con el que te registraste.',
       recSend: 'Enviar código',
+      confirmTitle: 'Confirmá tu WhatsApp',
+      confirmSub: 'Te enviamos un código de 6 dígitos por WhatsApp. Escribilo para activar tu cuenta.',
+      recResend: 'No me llegó: reenviar código',
+      recResent: 'Reenviado. Esperá 30 segundos antes de pedir otro.',
       recCodeLabel: 'Código de 6 dígitos',
       recVerify: 'Ingresar',
       recSent: 'Si ese teléfono tiene cuenta, te enviamos un código por WhatsApp. Vale 10 minutos.',
@@ -779,6 +789,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       guestTitle: 'Welcome to Club La Ruedita!',
       guestText: 'Create your free account to get your card, your member code and earn points on every visit.',
       guestCta: 'Create my account',
+      guestLogin: 'I am already a member',
       featuredRewardsTitle: 'Featured benefits',
       featuredRewardsSub: 'Redeem your points for handcrafted café & bakery treats.',
       recentActivityTitle: 'Recent activity',
@@ -1022,6 +1033,10 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       recTitle: 'Recover your account',
       recSub: 'We will send a code by WhatsApp to the phone you registered with.',
       recSend: 'Send code',
+      confirmTitle: 'Confirm your WhatsApp',
+      confirmSub: 'We sent a 6-digit code to your WhatsApp. Enter it to activate your account.',
+      recResend: 'Not received: resend code',
+      recResent: 'Sent again. Wait 30 seconds before asking for another.',
       recCodeLabel: '6-digit code',
       recVerify: 'Sign in',
       recSent: 'If that phone has an account, we sent a code by WhatsApp. It is valid for 10 minutes.',
@@ -1166,6 +1181,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       guestTitle: 'Bem-vindo ao Club La Ruedita!',
       guestText: 'Crie sua conta grátis para ter seu cartão, seu código de sócio e somar pontos a cada visita.',
       guestCta: 'Criar minha conta',
+      guestLogin: 'Já sou do clube',
       featuredRewardsTitle: 'Benefícios em destaque',
       featuredRewardsSub: 'Troque seus pontos por experiências artesanais na loja.',
       recentActivityTitle: 'Últimas atividades',
@@ -1409,6 +1425,10 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       recTitle: 'Recupere sua conta',
       recSub: 'Enviaremos um código por WhatsApp ao telefone do seu cadastro.',
       recSend: 'Enviar código',
+      confirmTitle: 'Confirme seu WhatsApp',
+      confirmSub: 'Enviamos um código de 6 dígitos pelo WhatsApp. Digite para ativar sua conta.',
+      recResend: 'Não chegou: reenviar código',
+      recResent: 'Reenviado. Aguarde 30 segundos antes de pedir outro.',
       recCodeLabel: 'Código de 6 dígitos',
       recVerify: 'Entrar',
       recSent: 'Se esse telefone tiver conta, enviamos um código por WhatsApp. Vale 10 minutos.',

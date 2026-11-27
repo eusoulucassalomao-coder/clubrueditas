@@ -45,6 +45,7 @@ export default function App() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [memberCardOpen, setMemberCardOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [registerMode, setRegisterMode] = useState<'register' | 'recover'>('register');
   const [globalToast, setGlobalToast] = useState<string | null>(null);
 
   const [installGateDismissed, setInstallGateDismissed] = useState<boolean>(false);
@@ -150,6 +151,10 @@ export default function App() {
                 onSelectReward={setSelectedReward}
                 onOpenMemberCard={() => setMemberCardOpen(true)}
                 onOpenRegister={() => setRegisterOpen(true)}
+                onOpenLogin={() => {
+                  setRegisterMode('recover');
+                  setRegisterOpen(true);
+                }}
               />
             )}
 
@@ -255,7 +260,11 @@ export default function App() {
       {/* Customer Demo Registration Modal */}
       <RegistrationModal
         isOpen={registerOpen}
-        onClose={() => setRegisterOpen(false)}
+        initialMode={registerMode}
+        onClose={() => {
+          setRegisterOpen(false);
+          setRegisterMode('register');
+        }}
         t={t}
         onRegister={registerAccount}
         onRequestCode={requestLoginCode}

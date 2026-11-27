@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { TranslationDictionary } from '../i18n/translations';
 import { Language, MemberProfile } from '../types';
@@ -7,6 +7,8 @@ import { BrandLogo } from './BrandLogo';
 
 interface RegistrationModalProps {
   isOpen: boolean;
+  /** 'recover' abre direto em "Ya soy del club". */
+  initialMode?: 'register' | 'recover';
   onClose: () => void;
   t: TranslationDictionary;
   onRegister: (payload: {
@@ -15,7 +17,7 @@ interface RegistrationModalProps {
     birthDate: string;
     consent: boolean;
     ref?: string;
-  }) => Promise<MemberProfile>;
+  }) => Promise<void>;
   onRequestCode: (phone: string) => Promise<void>;
   onVerifyCode: (phone: string, code: string) => Promise<MemberProfile>;
 }
@@ -26,6 +28,7 @@ type LegalDocKey = 'terms' | 'privacy' | 'cookies';
 
 export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   isOpen,
+  initialMode = 'register',
   onClose,
   t,
   onRegister,
@@ -50,6 +53,15 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [createdProfile, setCreatedProfile] = useState<MemberProfile | null>(null);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocKey | null>(null);
 
+  // número para o qual o código foi enviado; 'confirming' = confirmação de uma conta recém-criada
+  const [sentTo, setSentTo] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [resent, setResent] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) setMode(initialMode);
+  }, [isOpen, initialMode]);
+
   if (!isOpen) return null;
 
   const resetAndClose = () => {
@@ -67,11 +79,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     setCode('');
     setRecoverError('');
     setRecoverBusy(false);
+    setSentTo('');
+    setConfirming(false);
+    setResent(false);
     onClose();
   };
 
   const handleSendCode = async () => {
-    const phoneDigits = await phoneRef.current?.getDigits();
+    const phoneDigits = sentTo || (await phoneRef.current?.getDigits());
     if (!phoneDigits) {
       setRecoverError(t.registration.errorPhoneInvalid);
       return;
@@ -80,6 +95,8 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     setRecoverBusy(true);
     try {
       await onRequestCode(phoneDigits);
+      if (sentTo) setResent(true);
+      setSentTo(phoneDigits);
       setCodeSent(true);
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
@@ -95,7 +112,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
   const handleVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    const phoneDigits = await phoneRef.current?.getDigits();
+    const phoneDigits = sentTo || (await phoneRef.current?.getDigits());
     if (!phoneDigits) {
       setRecoverError(t.registration.errorPhoneInvalid);
       return;
@@ -103,8 +120,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     setRecoverError('');
     setRecoverBusy(true);
     try {
-      await onVerifyCode(phoneDigits, code.replace(/\D/g, ''));
-      resetAndClose();
+      const profile = await onVerifyCode(phoneDigits, code.replace(/\D/g, ''));
+      if (confirming) {
+        setRecoverBusy(false);
+        setCreatedProfile(profile);
+      } else {
+        resetAndClose();
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       setRecoverError(
@@ -146,14 +168,20 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     try {
       // código de quem convidou, se o link tiver ?ref=
       const ref = new URLSearchParams(window.location.search).get('ref') ?? undefined;
-      const profile = await onRegister({
+      await onRegister({
         fullName: fullName.trim(),
         phone: phoneDigits,
         birthDate,
         consent,
         ref,
       });
-      setCreatedProfile(profile);
+      // conta criada: agora o cliente confirma o número com o código recebido no WhatsApp
+      setPhone(phoneDigits);
+      setSentTo(phoneDigits);
+      setConfirming(true);
+      setCodeSent(true);
+      setMode('recover');
+      await onRequestCode(phoneDigits).catch(() => setRecoverError(t.registration.errorGeneric));
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       setSubmitError(
@@ -245,9 +273,11 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               <div>
                 <BrandLogo size="sm" />
                 <h2 className="mt-4 font-display text-2xl font-semibold text-[#293622] leading-tight">
-                  {t.registration.recTitle}
+                  {confirming ? t.registration.confirmTitle : t.registration.recTitle}
                 </h2>
-                <p className="mt-1.5 text-sm text-[#5A6353]">{t.registration.recSub}</p>
+                <p className="mt-1.5 text-sm text-[#5A6353]">
+                  {confirming ? t.registration.confirmSub : t.registration.recSub}
+                </p>
               </div>
               <button
                 type="button"
@@ -288,6 +318,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                       className="w-full min-h-[50px] px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CEB8] text-lg font-mono tracking-[0.4em] text-center text-[#1F281B] focus:outline-none focus:border-[#4A5D3F]" />
                   </div>
                   <button
+                    type="button"
+                    onClick={handleSendCode}
+                    disabled={recoverBusy}
+                    className="w-full text-xs font-medium text-[#4A5D3F] underline hover:text-[#293622] disabled:opacity-60"
+                  >
+                    {resent ? t.registration.recResent : t.registration.recResend}
+                  </button>
+                  <button
                     type="submit"
                     disabled={recoverBusy || code.length !== 6}
                     className="w-full min-h-[50px] px-5 py-3 rounded-2xl bg-[#4A5D3F] hover:bg-[#38492F] disabled:opacity-60 text-[#FAF7F0] font-semibold text-sm active:scale-[0.98] transition-all"
@@ -303,7 +341,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
               <button
                 type="button"
-                onClick={() => { setMode('register'); setCodeSent(false); setCode(''); setRecoverError(''); }}
+                onClick={() => { setMode('register'); setCodeSent(false); setCode(''); setRecoverError(''); setSentTo(''); setConfirming(false); setResent(false); }}
                 className="w-full text-xs text-[#5A6353] underline hover:text-[#293622]"
               >
                 {t.registration.recBack}

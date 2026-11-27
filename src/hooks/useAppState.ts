@@ -285,7 +285,7 @@ export function useAppState() {
     [refresh]
   );
 
-  /** Cadastro real. Guarda o token e carrega o perfil. */
+  /** Cadastro real. A sessão só começa depois de confirmar o código enviado por WhatsApp. */
   const registerAccount = useCallback(
     async (payload: {
       fullName: string;
@@ -293,8 +293,8 @@ export function useAppState() {
       birthDate: string;
       consent: boolean;
       ref?: string;
-    }): Promise<MemberProfile> => {
-      const result = await fidApi.register({
+    }): Promise<void> => {
+      await fidApi.register({
         name: payload.fullName,
         phone: payload.phone,
         birthday: payload.birthDate,
@@ -302,13 +302,8 @@ export function useAppState() {
         waConsent: payload.consent,
         ref: payload.ref,
       });
-      tokenRef.current = result.token;
-      writeStorage(TOKEN_KEY, result.token);
-      const me = await fidApi.me(result.token);
-      applyMe(me);
-      return toMember(me.customer, rewardsRef.current, prefs);
     },
-    [applyMe, prefs]
+    []
   );
 
   /** Recuperar a conta: pede o código por WhatsApp e, ao confirmar, entra com a mesma conta. */

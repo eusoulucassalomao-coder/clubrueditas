@@ -31,6 +31,8 @@
     calcPoints(amount, d){ const e = F.conf().earn; return Math.floor((Number(amount) || 0) / e.perAmount) * e.points * F.multOf(d); },
 
     // cliente
+    otpRequest: phone => call({ action: "otp_request", phone }),
+    otpVerify: (phone, code) => call({ action: "otp_verify", phone, code }),
     register: d => call(Object.assign({ action: "register" }, d)),
     me: token => call({ action: "me", token }),
     claim: (token, reward) => call({ action: "claim", token, reward }),
