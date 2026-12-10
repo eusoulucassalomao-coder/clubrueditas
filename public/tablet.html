@@ -12,9 +12,11 @@
   html,body{min-height:100%}
   body{background:radial-gradient(1200px 700px at 50% -10%,#1f3a27,#0b170f) fixed;color:var(--cream);overflow-x:hidden;user-select:none;-webkit-user-select:none}
   /* A coluna cabe na altura da tela; se não couber, a página rola (nada fica escondido). */
-  .stage{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,20px);padding:clamp(10px,2vh,22px) 20px;text-align:center}
+  body{margin:0}
+  .stage{box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,20px);padding:clamp(10px,2vh,22px) 20px;text-align:center}
   .stage > :first-child{margin-top:auto}
-  .stage > :last-child{margin-bottom:auto}
+  /* o último filho é um aviso escondido/fixo, por isso o espaço de baixo vem deste elemento vazio */
+  .stage::after{content:"";margin-top:auto}
   .brand{display:flex;align-items:center;gap:12px}
   .brand img{width:clamp(36px,6vh,52px);height:clamp(36px,6vh,52px);border-radius:50%}
   .brand b{font-family:var(--serif);font-weight:400;font-size:clamp(20px,3.2vw,32px);color:#f4e3b0;letter-spacing:.02em}
