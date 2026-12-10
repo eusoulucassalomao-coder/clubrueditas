@@ -1,3 +1,4 @@
+import { DiscountCoupons } from './components/DiscountCoupons';
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Layout } from './components/Layout';
@@ -129,6 +130,8 @@ export default function App() {
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
           >
+            {(activeTab === 'home' || activeTab === 'points') && status !== 'loading' && <DiscountCoupons />}
+
             {activeTab === 'home' && status === 'loading' && (
               <div
                 className="rounded-3xl bg-[#4A5D3F]/90 min-h-[260px] animate-pulse"

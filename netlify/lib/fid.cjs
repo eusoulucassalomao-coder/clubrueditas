@@ -531,7 +531,7 @@ module.exports = async function handler(req,res) {
         many("ledger",[queryEqual("customer_id",c.id),queryOrderDesc("created_at")],8),
         many("redemptions",[queryEqual("customer_id",c.id),queryOrderDesc("created_at")],10),
       ]);
-      return res.status(200).json({customer:{...publicCustomer(c),confirmed:!!c.wa_confirmed_at},history:history.map(x=>({points:x.points,type:x.type,note:x.note,created_at:x.created_at})),redemptions:redemptions.map(x=>({name:x.name,points:x.points,code:x.code,status:x.status,created_at:x.created_at}))});
+      return res.status(200).json({customer:{...publicCustomer(c),confirmed:!!c.wa_confirmed_at},history:history.map(x=>({points:x.points,type:x.type,note:x.note,created_at:x.created_at})),redemptions:redemptions.map(x=>({name:x.name,points:x.points,code:x.code,status:x.status,created_at:x.created_at,reward_id:x.reward_id,expires_at:x.expires_at||null}))});
     }
     if(action==="lookup_code"){
       // Consulta pública por código de sócio: limite de tentativas e dados mínimos (só primeiro nome e pontos; nunca códigos de resgate).
@@ -597,7 +597,8 @@ module.exports = async function handler(req,res) {
           throw err;
         }
       }
-      const active=await one("redemptions",[queryEqual("customer_id",c.id),queryEqual("status","pendiente"),queryOrderDesc("created_at")]);
+      const pend=await many("redemptions",[queryEqual("customer_id",c.id),queryEqual("status","pendiente"),queryOrderDesc("created_at")],5);
+      const active=pend.find(x=>x.reward_id!=="encuesta10"); // o cupom de desconto não esconde os prêmios
       const live=active&&active.expires_at&&new Date(active.expires_at)>new Date()?{code:active.code,name:active.name,pts:active.points,expiresAt:active.expires_at}:null;
       const rewards=(r.config.rewards||[]).map(x=>({id:x.id,name:x.name,pts:x.pts})).sort((a,b)=>a.pts-b.pts);
       return res.status(200).json({customer:{name:String(c.name||"").trim().split(/\s+/)[0]||"",points:c.points},rewards,coupon:live});

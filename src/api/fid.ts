@@ -77,6 +77,8 @@ export interface ApiRedemption {
   code: string;
   status: string;
   created_at: string;
+  reward_id?: string;
+  expires_at?: string | null;
 }
 
 export interface ApiMe {

@@ -107,9 +107,9 @@
     try{
       const r = await run(() => F.findCode(tok, code));
       if(r.status === "canjeado"){ box.innerHTML = verdict(false, "YA USADO", `<p style="margin:6px 0 0">${esc(r.name)} · ${esc(r.customer || "—")}${r.usedAt ? `<br>Entregado a las ${hhmm(r.usedAt)}` : ""}</p>`); return; }
-      if(r.status === "vencido" || (r.expiresAt && new Date(r.expiresAt) < new Date())){ box.innerHTML = verdict(false, "VENCIDO", `<p style="margin:6px 0 0">${esc(r.name)} · ${esc(r.customer || "—")}<br>Los puntos ya volvieron al cliente.</p>`); return; }
+      if(r.status === "vencido" || (r.expiresAt && new Date(r.expiresAt) < new Date())){ box.innerHTML = verdict(false, "VENCIDO", `<p style="margin:6px 0 0">${esc(r.name)} · ${esc(r.customer || "—")}${r.pts ? "<br>Los puntos ya volvieron al cliente." : ""}</p>`); return; }
       if(r.status !== "pendiente"){ box.innerHTML = verdict(false, "NO VÁLIDO", ""); return; }
-      box.innerHTML = verdict(true, "", `<p style="margin:6px 0 0;font-size:18px"><b>${esc(r.name)}</b><br>Para ${esc(r.customer || "—")} · ${fmt(r.pts)} puntos${r.expiresAt ? `<br><small>vence a las ${hhmm(r.expiresAt)}</small>` : ""}</p><button class="btn full" id="doDeliver" type="button" style="margin-top:12px">Entregar premio</button>`);
+      box.innerHTML = verdict(true, "", `<p style="margin:6px 0 0;font-size:18px"><b>${esc(r.name)}</b><br>Para ${esc(r.customer || "—")} ${r.pts ? `· ${fmt(r.pts)} puntos` : "· aplicar en la cuenta"}${r.expiresAt ? `<br><small>vence ${r.pts ? "a las " + hhmm(r.expiresAt) : "el " + new Date(r.expiresAt).toLocaleDateString("es-AR")}</small>` : ""}</p><button class="btn full" id="doDeliver" type="button" style="margin-top:12px">${r.pts ? "Entregar premio" : "Aplicar descuento"}</button>`);
       $("doDeliver").onclick = async () => {
         try{ await run(() => F.deliver(tok, r.code)); box.innerHTML = ""; m.textContent = `✓ Premio entregado: ${r.name}`; m.className = "msg ok"; $("code").value = ""; $("code").focus(); }
         catch(e){ box.innerHTML = ""; m.textContent = e.message; m.className = "msg err"; }

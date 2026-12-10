@@ -17,6 +17,9 @@
     .msg{padding:10px;margin-top:10px;border-radius:4px}.msg.s{background:#d4edda;color:#155724}.msg.e{background:#f8d7da;color:#721c24}.hidden{display:none}
     .google{display:block;margin-top:14px;padding:12px;background:#4a5d3a;color:#fff;text-align:center;text-decoration:none;border-radius:4px;font-weight:bold}
     .google.hidden{display:none}
+    .coupon{margin-top:14px;padding:14px;border:2px dashed #4a5d3a;border-radius:8px;text-align:center}.coupon.hidden{display:none}
+    .coupon strong{display:block;font-size:24px;color:#4a5d3a}.coupon b{font-size:22px;letter-spacing:2px}.coupon p{font-size:14px;margin:8px 0}
+    #kq svg{width:170px;height:170px;margin:8px auto;display:block}
   </style>
 </head>
 <body>
@@ -36,10 +39,12 @@
       <button id="b" disabled>Enviar</button>
       <div id="s" class="msg s hidden"></div>
       <div id="e" class="msg e hidden"></div>
+      <div id="k" class="coupon hidden"><p>Lamentamos que no haya sido la mejor experiencia. Queremos compensarte:</p><strong>10% de descuento</strong><div id="kq"></div><b id="kc"></b><p id="kv"></p></div>
       <a id="g" class="google hidden" rel="noopener">⭐ Dejá tu reseña en Google</a>
     </form>
   </div>
   <script src="/js/config.js"></script>
+  <script src="/js/vendor/qrcode.js"></script>
   <script>
     var p=new URLSearchParams(location.search);
     if(p.has('t'))document.getElementById('token').value=p.get('t');
@@ -86,6 +91,13 @@
           document.getElementById('c').style.display='none';
           btn.style.display='none';
 
+          if(payload.coupon){
+            var q=qrcode(0,'M');q.addData(payload.coupon.code);q.make();
+            document.getElementById('kq').innerHTML=q.createSvgTag({cellSize:4,margin:4,scalable:true});
+            document.getElementById('kc').textContent=payload.coupon.code;
+            document.getElementById('kv').textContent='Mostralo en la caja en tu próxima visita. Vale una sola vez, hasta el '+new Date(payload.coupon.expiresAt).toLocaleDateString('es-AR')+'. También queda guardado en tu cuenta del Club.';
+            document.getElementById('k').classList.remove('hidden');
+          }
           if(r>=4){
             var g=document.getElementById('g');
             g.href=payload.reviewUrl || window.CFG.reviewUrl;
