@@ -22,6 +22,8 @@
   // Celulares da Argentina precisam do 9 depois do 54 para o WhatsApp (549...).
   const normalizeWa = e164 => { const d = String(e164 || "").replace(/\D/g, ""); return (/^54\d{10}$/.test(d) && !d.startsWith("549")) ? "549" + d.slice(2) : d; };
 
+  const limitMsg = e => e.code === "otp_limit" ? kt("otpLimit", { min: Math.ceil((e.retryAfter || 60) / 60) }) : kt("tooMany");
+
   // Seletor de país com bandeiras e todos os países (arquivos locais; nomes no idioma escolhido)
   let iti = null, itiLang = "", itiBusy = false;
   async function initPhone(){
@@ -127,7 +129,7 @@
       // conta criada: falta confirmar o número com o código enviado por WhatsApp
       signup = phone; $("otpIn").value = ""; $("otpMsg").textContent = ""; show("otp"); $("otpIn").focus();
       try{ await F.otpRequest(signup); lastSend = Date.now(); }
-      catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? kt("tooMany") : kerr(x); }
+      catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? limitMsg(x) : kerr(x); }
     }catch(err){ m.textContent = err.status === 429 ? kt("tooMany") : kerr(err); }
     busy($("rgBtn"), false, "rBtn");
   });
@@ -152,7 +154,7 @@
     try{ await F.kioskOtpRequest(session, ident); lastSend = Date.now(); return true; }
     catch(e){
       if(e.status === 401){ sessionDied(); return false; }
-      $("idMsg").textContent = e.status === 429 ? kt("tooMany") : kerr(e); return false;
+      $("idMsg").textContent = e.status === 429 ? limitMsg(e) : kerr(e); return false;
     }
   }
   $("idForm").addEventListener("submit", async e => {
@@ -168,7 +170,7 @@
     if(Date.now() - lastSend < 30000){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = kt("waitResend"); return; }
     if(signup){
       try{ await F.otpRequest(signup); lastSend = Date.now(); $("otpMsg").className = "msg ok"; $("otpMsg").textContent = kt("resent"); }
-      catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? kt("tooMany") : kerr(x); }
+      catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? limitMsg(x) : kerr(x); }
       return;
     }
     const ok = await sendOtp(); $("otpMsg").className = "msg " + (ok ? "ok" : "err"); $("otpMsg").textContent = ok ? kt("resent") : $("idMsg").textContent;
@@ -183,7 +185,7 @@
         const j = await F.otpVerify(signup, code);
         try{ localStorage.setItem(TOKEN_KEY, j.token); }catch(x){}      // o app reconhece a conta sem pedir nada
         signup = ""; $("otpIn").value = ""; renderRegOk(); show("register-ok");
-      }catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? kt("tooMany") : kerr(x); }
+      }catch(x){ $("otpMsg").className = "msg err"; $("otpMsg").textContent = x.status === 429 ? limitMsg(x) : kerr(x); }
       busy($("otpBtn"), false, "otpBtn");
       return;
     }

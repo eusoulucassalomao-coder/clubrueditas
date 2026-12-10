@@ -14,7 +14,7 @@
     let j = {}; try{ j = await r.json(); }catch(e){}
     if(!r.ok){
       const msg = j.message || ({ "bad-secret": "Incorrecto", unauthorized: "La sesión venció. Entrá de nuevo.", forbidden: "No tenés permiso.", role_not_authorized: "Esta cuenta no tiene permiso para este panel.", invalid_credentials: "Correo o contraseña incorrectos." })[j.error] || "No se pudo completar. Probá de nuevo.";
-      throw Object.assign(new Error(msg), { code: j.error || "server", status: r.status });
+      throw Object.assign(new Error(msg), { code: j.error || "server", status: r.status, retryAfter: j.retryAfter });
     }
     return j;
   }

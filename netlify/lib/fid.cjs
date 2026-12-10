@@ -362,14 +362,20 @@ async function findCustomerLoose(r, value) {
   if (code.length < 3) return null;
   return await one("customers", [queryEqual("restaurant_id", r.id), queryEqual("code", code)]);
 }
-// Emite e envia um código de 6 dígitos (no máximo 1 a cada 30 s e 5 por hora por cliente).
+// Emite e envia um código de 6 dígitos (no máximo 1 a cada 30 s e 3 por hora por cliente).
 async function issueOtp(r, c, purpose) {
   // O código é pedido pelo próprio cliente (entrar/confirmar), por isso vale mesmo após um BAJA.
   if (!c) return false;
   const recent = await many("otp_codes", [queryEqual("customer_id", c.id), queryOrderDesc("created_at")], 5);
   const lastMs = recent[0] ? Date.now() - new Date(recent[0].created_at) : Infinity;
   const lastHour = recent.filter(x => Date.now() - new Date(x.created_at) < 3600000).length;
-  if (lastMs <= 30000 || lastHour >= 5) return false;
+  if (lastHour >= 3) {
+    // diz quanto falta para o mais antigo dos 3 sair da janela de 1 hora
+    const retryAfter = Math.max(1, Math.ceil((new Date(recent[2].created_at).getTime() + 3600000 - Date.now()) / 1000));
+    const min = Math.ceil(retryAfter / 60);
+    throw Object.assign(new Error("Ya pediste 3 códigos en la última hora. Podés pedir otro en " + min + " min."), { code: "otp_limit", status: 429, retryAfter });
+  }
+  if (lastMs <= 30000) return false;
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
   await commitOperations([transactionCreate("otp_codes", crypto.randomUUID(), { restaurant_id: r.id, customer_id: c.id, code_hash: otpHash(c.id, code), expires_at: new Date(Date.now() + 600000).toISOString() })]);
   await notifyOtpWebhook(r, c, code, purpose);
@@ -889,6 +895,6 @@ module.exports = async function handler(req,res) {
   } catch(error) {
     const status=error.status||(error.code==="APPWRITE_NOT_CONFIGURED"||error.code==="APPWRITE_DATABASE_NOT_CONFIGURED"?503:500);
     if(status>=500) console.error("fid-supabase",error);
-    return res.status(status).json({error:error.code||"server",message:status>=500?"No se pudo completar. Probá de nuevo.":error.message});
+    return res.status(status).json({error:error.code||"server",message:status>=500?"No se pudo completar. Probá de nuevo.":error.message,retryAfter:error.retryAfter});
   }
 };

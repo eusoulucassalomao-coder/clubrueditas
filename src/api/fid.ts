@@ -4,6 +4,7 @@ export const RESTAURANT_SLUG = 'laruedita';
 export class FidApiError extends Error {
   code: string;
   status: number;
+  retryAfter?: number;
   constructor(message: string, code: string, status: number) {
     super(message);
     this.code = code;
@@ -29,11 +30,13 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
     // resposta sem JSON
   }
   if (!response.ok) {
-    throw new FidApiError(
+    const failure = new FidApiError(
       String(data.message || 'server'),
       String(data.error || 'server'),
       response.status
     );
+    failure.retryAfter = Number(data.retryAfter) || undefined;
+    throw failure;
   }
   return data as T;
 }

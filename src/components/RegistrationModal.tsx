@@ -85,6 +85,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     onClose();
   };
 
+  const limitText = (error: unknown) => {
+    const e = error as { code?: string; retryAfter?: number };
+    return e?.code === 'otp_limit'
+      ? t.registration.recLimit.replace('{min}', String(Math.ceil((e.retryAfter || 60) / 60)))
+      : '';
+  };
+
   const handleSendCode = async () => {
     const phoneDigits = sentTo || (await phoneRef.current?.getDigits());
     if (!phoneDigits) {
@@ -101,9 +108,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       setRecoverError(
-        message && message !== 'server' && message !== 'network'
-          ? message
-          : t.registration.errorGeneric
+        limitText(error) ||
+          (message && message !== 'server' && message !== 'network'
+            ? message
+            : t.registration.errorGeneric)
       );
     } finally {
       setRecoverBusy(false);
@@ -181,7 +189,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       setConfirming(true);
       setCodeSent(true);
       setMode('recover');
-      await onRequestCode(phoneDigits).catch(() => setRecoverError(t.registration.errorGeneric));
+      await onRequestCode(phoneDigits).catch((error) => setRecoverError(limitText(error) || t.registration.errorGeneric));
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       setSubmitError(

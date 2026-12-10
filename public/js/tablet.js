@@ -87,7 +87,7 @@
     const v = $v("cVideo"); if(v) v.srcObject = null;
   }
   function closeOv(){
-    stopCam(); clearTimeout(closeTimer); current = null; busyCheck = false;
+    stopCam(); clearTimeout(closeTimer); current = null; busyCheck = false; hide("ovPrint", true);
     hide("ov", true); $v("ovMsg").textContent = "";
   }
   function showCard(kind, title, sub, name, who){
@@ -100,6 +100,7 @@
   function renderCurrent(){
     if(!current) return;
     const c = current;
+    hide("ovPrint", c.status !== "done"); $v("ovPrint").textContent = kt("tPrint");
     if(c.status === "valid"){ showCard("ok", "✓ " + esc(kt("tValid")), "", c.name, c.customer); hide("ovConfirm", false); $v("ovConfirm").textContent = kt("tConfirm"); }
     else if(c.status === "done"){ showCard("ok", "✓ " + esc(kt("tDone")), kt("tDoneSub"), c.name, c.customer); hide("ovConfirm", true); }
     else if(c.status === "used"){ showCard("bad", "✕ " + esc(kt("tUsed")), kt("tUsedSub"), c.name, c.customer); hide("ovConfirm", true); }
@@ -122,7 +123,7 @@
   // Dois jeitos de resgatar: escanear o QR (câmera) ou digitar o código do cupom.
   let mode = "cam";
   function setMode(m){
-    mode = m; current = null; busyCheck = false; hide("ovResult", true); hide("ovConfirm", true); $v("ovMsg").textContent = "";
+    mode = m; current = null; busyCheck = false; hide("ovPrint", true); hide("ovResult", true); hide("ovConfirm", true); $v("ovMsg").textContent = "";
     hide("ovTabs", false); $v("ovCancel").textContent = kt("tCancel");
     $v("modeCam").classList.toggle("on", m === "cam"); $v("modeType").classList.toggle("on", m === "type");
     clearTimeout(idle); idle = setTimeout(closeOv, 90000);   // sem uso: fecha
@@ -161,6 +162,14 @@
     if(!/^P[0-9]{5,6}$/.test(code)){ $v("ovMsg").textContent = kt("tBadCode"); return; }
     $v("ovMsg").textContent = ""; checkCode(code);
   });  $v("couponBtn").onclick = openScan;
+  // Abre a impressão do aparelho com o comprovante (sempre em espanhol, é o idioma do caixa).
+  $v("ovPrint").onclick = () => {
+    if(!current || current.status !== "done") return;
+    $v("ticketPrint").innerHTML = "<b>Club La Ruedita</b>Comprobante de canje<b>" + esc(current.name) + "</b>"
+      + (current.customer ? "Cliente: " + esc(current.customer) + "<br>" : "") + "Código: " + esc(lastCode) + "<br>" + esc(new Date().toLocaleString("es-AR")) + "<br><br>Entregar en la caja";
+    clearTimeout(closeTimer); closeTimer = setTimeout(closeOv, 60000);
+    window.print();
+  };
   $v("ovCancel").onclick = closeOv;
   $v("ovConfirm").onclick = async () => {
     if(!current || current.status !== "valid") return;
@@ -168,7 +177,7 @@
     try{
       current = await F.kioskCouponUse(tok, lastCode);
       renderCurrent();
-      clearTimeout(closeTimer); closeTimer = setTimeout(closeOv, 15000);
+      clearTimeout(closeTimer); closeTimer = setTimeout(closeOv, 60000);   // dá tempo de imprimir
     }catch(e){ $v("ovMsg").textContent = e.message; }
     btn.disabled = false;
   };

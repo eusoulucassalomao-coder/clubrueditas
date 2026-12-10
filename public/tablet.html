@@ -65,6 +65,15 @@
   #ovType .ovbtn{margin-top:12px}
   .ovbtn.go{background:linear-gradient(180deg,#f0d27f,#c9a227);color:#14261a}
   .ovbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:600;font-size:clamp(15px,2vw,19px);padding:12px 24px;width:auto}
+  /* comprovante de 80 mm: na impressão só ele aparece */
+  #ticketPrint{display:none}
+  @media print{
+    @page{size:80mm auto;margin:0}
+    body{background:#fff !important;color:#000;margin:0}
+    body > *{display:none !important}
+    body > #ticketPrint{display:block !important;width:72mm;margin:0 auto;padding:4mm 0;font:14px/1.4 monospace;text-align:center}
+    #ticketPrint b{display:block;font-size:18px;margin:2mm 0}
+  }
 </style>
 </head>
 <body>
@@ -80,6 +89,8 @@
     <button class="btn full" type="submit" data-i="tActivate">Activar</button>
   </form>
 </div>
+
+<div id="ticketPrint" aria-hidden="true"></div>
 
 <main class="stage" id="stage" hidden>
   <div class="brand"><img src="assets/logo.webp" alt=""><b>Club La Ruedita</b></div>
@@ -113,6 +124,7 @@
       </form>
     </div>
     <div id="ovResult" class="rcard" hidden></div>
+    <button class="ovbtn go" id="ovPrint" type="button" hidden></button>
     <p id="ovMsg" role="status"></p>
     <button class="ovbtn go" id="ovConfirm" type="button" hidden data-i="tConfirm">Confirmar canje</button>
     <button class="ovbtn ghost" id="ovCancel" type="button" data-i="tCancel">Cancelar</button>

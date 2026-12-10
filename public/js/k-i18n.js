@@ -21,7 +21,7 @@
       welcomeText: "Ya sos parte del Club. Si estás en el local, volvé al inicio para registrar tu visita.", seeCard: "Ver mi tarjeta del Club",
       idTitle: "Confirmemos que sos vos", idSub: "Escribí tu número de WhatsApp (el que usaste al registrarte) o tu código de socio. Te enviamos un código de 6 dígitos.",
       idLabel: "WhatsApp o código de socio", idPh: "Ej.: 376 4123456  o  ANA123", idBtn: "Enviarme el código por WhatsApp", errId: "Escribí tu WhatsApp con código de área, o tu código de socio.",
-      otpTitle: "Revisá tu WhatsApp", otpSub: "Si la cuenta existe, te enviamos un código de 6 dígitos. Puede tardar unos segundos. Si no llega, esperá unos minutos antes de volver a pedirlo.", otpLabel: "Código", otpBtn: "Confirmar",
+      otpLimit: "Ya pediste 3 códigos en la última hora. Podés pedir otro en {min} min.", otpTitle: "Revisá tu WhatsApp", otpSub: "Si la cuenta existe, te enviamos un código de 6 dígitos. Puede tardar unos segundos. Si no llega, esperá unos minutos antes de volver a pedirlo.", otpLabel: "Código", otpBtn: "Confirmar",
       resend: "Reenviar código", changeNumber: "← Cambiar número", errOtp6: "El código tiene 6 dígitos.", waitResend: "Esperá unos segundos para pedir otro código.", resent: "Te enviamos un código nuevo.",
       tooMany: "Demasiados intentos. Esperá un minuto.",
       visitTitle: "Registrá tu visita", visitTitleName: "Registrá tu visita, {name}",
@@ -40,7 +40,7 @@
       appNoTitle: "Llevá el Club en tu celular", appNoText: "Instalá la app para ver tus puntos.", appHow: "Ver cómo", appOpen: "Abrir la app", appOpenHint: "Si no se abrió, buscá el ícono de La Ruedita en tu pantalla de inicio.",
       // tablet
       tCoupon: "Tengo un cupón", tScanTitle: "Acercá el QR de tu cupón a la cámara", tScanSub: "Mostralo de frente, con buena luz.",
-      tCancel: "Cancelar", tValid: "VÁLIDO", tForName: "Para {name}", tConfirm: "Confirmar canje", tDone: "¡Listo!", tDoneSub: "Canje confirmado. Avisamos a la caja: el personal te entrega tu premio.",
+      tCancel: "Cancelar", tValid: "VÁLIDO", tForName: "Para {name}", tConfirm: "Confirmar canje", tPrint: "🖨 Imprimir comprobante", tDone: "¡Listo!", tDoneSub: "Canje confirmado. Avisamos a la caja: el personal te entrega tu premio.",
       tUsed: "YA USADO", tUsedSub: "Este cupón ya fue canjeado.", tExpired: "VENCIDO", tExpiredSub: "Este cupón venció. Tus puntos volvieron a tu cuenta.",
       tModeCam: "Escanear QR", tModeType: "Escribir código", tTypeTitle: "Escribí el código de tu cupón", tTypeSub: "Es el que aparece debajo del QR (ej.: P12345).", tCheck: "Validar código", tBadCode: "Revisá el código (ej.: P12345).", tNotFound: "NO VÁLIDO", tNotFoundSub: "Ese código no corresponde a ningún cupón del Club.", tNoCam: "No se pudo abrir la cámara. Permití el acceso en el navegador.", tBack: "Volver", tChecking: "Verificando…"
     },
@@ -64,7 +64,7 @@
       welcomeText: "Você já faz parte do Clube. Se estiver no restaurante, volte ao início para registrar sua visita.", seeCard: "Ver meu cartão do Clube",
       idTitle: "Vamos confirmar que é você", idSub: "Escreva seu número de WhatsApp (o que usou ao se cadastrar) ou seu código de sócio. Enviamos um código de 6 dígitos.",
       idLabel: "WhatsApp ou código de sócio", idPh: "Ex.: 376 4123456  ou  ANA123", idBtn: "Enviar o código por WhatsApp", errId: "Escreva seu WhatsApp com DDD, ou seu código de sócio.",
-      otpTitle: "Confira seu WhatsApp", otpSub: "Se a conta existir, enviamos um código de 6 dígitos. Pode demorar alguns segundos. Se não chegar, espere alguns minutos antes de pedir de novo.", otpLabel: "Código", otpBtn: "Confirmar",
+      otpLimit: "Você já pediu 3 códigos na última hora. Pode pedir outro em {min} min.", otpTitle: "Confira seu WhatsApp", otpSub: "Se a conta existir, enviamos um código de 6 dígitos. Pode demorar alguns segundos. Se não chegar, espere alguns minutos antes de pedir de novo.", otpLabel: "Código", otpBtn: "Confirmar",
       resend: "Reenviar código", changeNumber: "← Trocar número", errOtp6: "O código tem 6 dígitos.", waitResend: "Espere alguns segundos para pedir outro código.", resent: "Enviamos um código novo.",
       tooMany: "Muitas tentativas. Espere um minuto.",
       visitTitle: "Registre sua visita", visitTitleName: "Registre sua visita, {name}",
@@ -82,7 +82,7 @@
       appHasTitle: "Você já tem o app instalado", appHasText: "Abra para ver seus pontos e seu histórico.",
       appNoTitle: "Leve o Clube no seu celular", appNoText: "Instale o app para ver seus pontos.", appHow: "Ver como", appOpen: "Abrir o app", appOpenHint: "Se não abriu, procure o ícone da La Ruedita na tela inicial.",
       tCoupon: "Tenho um cupom", tScanTitle: "Aproxime o QR do seu cupom da câmera", tScanSub: "Mostre de frente, com boa luz.",
-      tCancel: "Cancelar", tValid: "VÁLIDO", tForName: "Para {name}", tConfirm: "Confirmar resgate", tDone: "Pronto!", tDoneSub: "Resgate confirmado. Avisamos o caixa: a equipe entrega seu prêmio.",
+      tCancel: "Cancelar", tValid: "VÁLIDO", tForName: "Para {name}", tConfirm: "Confirmar resgate", tPrint: "🖨 Imprimir comprovante", tDone: "Pronto!", tDoneSub: "Resgate confirmado. Avisamos o caixa: a equipe entrega seu prêmio.",
       tUsed: "JÁ USADO", tUsedSub: "Este cupom já foi resgatado.", tExpired: "VENCIDO", tExpiredSub: "Este cupom venceu. Seus pontos voltaram para sua conta.",
       tModeCam: "Escanear QR", tModeType: "Digitar código", tTypeTitle: "Digite o código do seu cupom", tTypeSub: "É o que aparece embaixo do QR (ex.: P12345).", tCheck: "Validar código", tBadCode: "Confira o código (ex.: P12345).", tNotFound: "NÃO VÁLIDO", tNotFoundSub: "Esse código não corresponde a nenhum cupom do Clube.", tNoCam: "Não foi possível abrir a câmera. Permita o acesso no navegador.", tBack: "Voltar", tChecking: "Verificando…"
     },
@@ -106,7 +106,7 @@
       welcomeText: "You're now part of the Club. If you're at the restaurant, go back to the start to log your visit.", seeCard: "See my Club card",
       idTitle: "Let's confirm it's you", idSub: "Enter your WhatsApp number (the one you registered with) or your member code. We'll send you a 6-digit code.",
       idLabel: "WhatsApp or member code", idPh: "E.g.: 376 4123456  or  ANA123", idBtn: "Send me the code on WhatsApp", errId: "Enter your WhatsApp with area code, or your member code.",
-      otpTitle: "Check your WhatsApp", otpSub: "If the account exists, we sent a 6-digit code. It may take a few seconds. If it doesn't arrive, wait a few minutes before asking again.", otpLabel: "Code", otpBtn: "Confirm",
+      otpLimit: "You've asked for 3 codes in the last hour. You can ask again in {min} min.", otpTitle: "Check your WhatsApp", otpSub: "If the account exists, we sent a 6-digit code. It may take a few seconds. If it doesn't arrive, wait a few minutes before asking again.", otpLabel: "Code", otpBtn: "Confirm",
       resend: "Resend code", changeNumber: "← Change number", errOtp6: "The code has 6 digits.", waitResend: "Wait a few seconds before asking for another code.", resent: "We sent you a new code.",
       tooMany: "Too many attempts. Wait a minute.",
       visitTitle: "Log your visit", visitTitleName: "Log your visit, {name}",
@@ -124,7 +124,7 @@
       appHasTitle: "You already have the app installed", appHasText: "Open it to see your points and history.",
       appNoTitle: "Take the Club on your phone", appNoText: "Install the app to see your points.", appHow: "See how", appOpen: "Open the app", appOpenHint: "If it did not open, look for the La Ruedita icon on your home screen.",
       tCoupon: "I have a coupon", tScanTitle: "Hold your coupon's QR up to the camera", tScanSub: "Show it face-on, with good light.",
-      tCancel: "Cancel", tValid: "VALID", tForName: "For {name}", tConfirm: "Confirm redemption", tDone: "Done!", tDoneSub: "Redemption confirmed. We notified the cashier: our staff will bring your reward.",
+      tCancel: "Cancel", tValid: "VALID", tForName: "For {name}", tConfirm: "Confirm redemption", tPrint: "🖨 Print receipt", tDone: "Done!", tDoneSub: "Redemption confirmed. We notified the cashier: our staff will bring your reward.",
       tUsed: "ALREADY USED", tUsedSub: "This coupon was already redeemed.", tExpired: "EXPIRED", tExpiredSub: "This coupon expired. Your points went back to your account.",
       tModeCam: "Scan QR", tModeType: "Type code", tTypeTitle: "Type your coupon code", tTypeSub: "It is the one shown under the QR (e.g. P12345).", tCheck: "Check code", tBadCode: "Check the code (e.g. P12345).", tNotFound: "NOT VALID", tNotFoundSub: "That code doesn't match any Club coupon.", tNoCam: "Couldn't open the camera. Allow access in the browser.", tBack: "Back", tChecking: "Checking…"
     }
