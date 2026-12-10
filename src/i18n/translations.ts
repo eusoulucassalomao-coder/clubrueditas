@@ -647,7 +647,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       recResent: 'Reenviado. Esperá 30 segundos antes de pedir otro.',
       recCodeLabel: 'Código de 6 dígitos',
       recVerify: 'Ingresar',
-      recSent: 'Si ese teléfono tiene cuenta, te enviamos un código por WhatsApp. Vale 10 minutos.',
+      recSent: 'Si ese teléfono tiene cuenta, te enviamos un código por WhatsApp. Vale 10 minutos. Si no llega, esperá unos minutos antes de volver a pedirlo.',
       recErr: 'Código incorrecto o vencido.',
       recBack: 'Volver a crear cuenta',
       legalDocs: {
@@ -1039,7 +1039,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       recResent: 'Sent again. Wait 30 seconds before asking for another.',
       recCodeLabel: '6-digit code',
       recVerify: 'Sign in',
-      recSent: 'If that phone has an account, we sent a code by WhatsApp. It is valid for 10 minutes.',
+      recSent: "If that phone has an account, we sent a code by WhatsApp. It is valid for 10 minutes. If it doesn't arrive, wait a few minutes before asking again.",
       recErr: 'Wrong or expired code.',
       recBack: 'Back to create account',
       legalDocs: {
@@ -1431,7 +1431,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       recResent: 'Reenviado. Aguarde 30 segundos antes de pedir outro.',
       recCodeLabel: 'Código de 6 dígitos',
       recVerify: 'Entrar',
-      recSent: 'Se esse telefone tiver conta, enviamos um código por WhatsApp. Vale 10 minutos.',
+      recSent: 'Se esse telefone tiver conta, enviamos um código por WhatsApp. Vale 10 minutos. Se não chegar, espere alguns minutos antes de pedir de novo.',
       recErr: 'Código incorreto ou vencido.',
       recBack: 'Voltar a criar conta',
       legalDocs: {
