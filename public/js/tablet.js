@@ -100,7 +100,7 @@
   function renderCurrent(){
     if(!current) return;
     const c = current;
-    hide("ovPrint", c.status !== "done"); $v("ovPrint").textContent = kt("tPrint");
+    hide("ovPrint", c.status !== "done" || c.printed); $v("ovPrint").textContent = kt("tPrint");
     if(c.status === "valid"){ showCard("ok", "✓ " + esc(kt("tValid")), "", c.name, c.customer); hide("ovConfirm", false); $v("ovConfirm").textContent = kt("tConfirm"); }
     else if(c.status === "done"){ showCard("ok", "✓ " + esc(kt("tDone")), kt("tDoneSub"), c.name, c.customer); hide("ovConfirm", true); }
     else if(c.status === "used"){ showCard("bad", "✕ " + esc(kt("tUsed")), kt("tUsedSub"), c.name, c.customer); hide("ovConfirm", true); }
@@ -164,11 +164,12 @@
   });  $v("couponBtn").onclick = openScan;
   // Abre a impressão do aparelho com o comprovante (sempre em espanhol, é o idioma do caixa).
   $v("ovPrint").onclick = () => {
-    if(!current || current.status !== "done") return;
+    if(!current || current.status !== "done" || current.printed) return;
+    current.printed = true; hide("ovPrint", true);   // uma impressão só: o botão some no primeiro toque
     $v("ticketPrint").innerHTML = "<b>Club La Ruedita</b>Comprobante de canje<b>" + esc(current.name) + "</b>"
       + (current.customer ? "Cliente: " + esc(current.customer) + "<br>" : "") + "Código: " + esc(lastCode) + "<br>" + esc(new Date().toLocaleString("es-AR")) + "<br><br>Entregar en la caja";
-    clearTimeout(closeTimer); closeTimer = setTimeout(closeOv, 60000);
     window.print();
+    clearTimeout(closeTimer); closeTimer = setTimeout(closeOv, 3000);   // volta sozinho para o QR
   };
   $v("ovCancel").onclick = closeOv;
   $v("ovConfirm").onclick = async () => {
