@@ -498,6 +498,12 @@ async function autoCandidates(r, kind) {
   const recent=(c,k,days)=>logs.some(m=>m.customer_id===c.id&&m.kind===k&&now-new Date(m.created_at)<days*86400000);
   let selected=[];
   if(kind==="winback") selected=customers.filter(c=>c.consent&&c.wa_confirmed_at&&!c.opted_out&&c.visits>=1&&c.last_visit&&now-new Date(c.last_visit)>Number(r.config?.inactiveDays||30)*86400000&&!recent(c,"winback",30));
+  else if(kind==="weakday"){
+    // Dias fracos = os dias com pontos em dobro (config.multipliers). Só roda nesses dias; no máximo 1 aviso por semana por cliente.
+    const weak=Object.keys(r.config?.multipliers||{}).map(Number);
+    if(!weak.includes(new Date(now.toLocaleString("en-US",{timeZone:tz})).getDay())) return [];
+    selected=customers.filter(c=>c.consent&&c.wa_confirmed_at&&!c.opted_out&&c.visits>=1&&!recent(c,"weakday",7));
+  }
   else if(kind==="birthday") selected=customers.filter(c=>c.consent&&c.wa_confirmed_at&&!c.opted_out&&c.birthday&&String(c.birthday).slice(5)===`${String(today.month).padStart(2,"0")}-${String(today.day).padStart(2,"0")}`&&!logs.some(m=>m.customer_id===c.id&&m.kind==="birthday"&&localParts(new Date(m.created_at),tz).year===today.year));
   else if(kind==="expiring"){
     const months=Math.max(1,Number(r.config?.expireMonths)||12);
