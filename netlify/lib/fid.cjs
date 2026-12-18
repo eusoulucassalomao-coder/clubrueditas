@@ -166,6 +166,9 @@ function cleanConfig(old, input) {
     birthday: num(input?.bonus?.birthday, 0, 100000), review: num(input?.bonus?.review, 0, 100000),
   };
   out.inactiveDays = num(input?.inactiveDays, 7, 365);
+  out.comebackDays = num(input?.comebackDays ?? old?.comebackDays ?? 8, 1, 90);
+  const weakDays = Array.isArray(input?.weakDays) ? input.weakDays : (old?.weakDays || []);
+  out.weakDays = weakDays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6);
   const multipliers = {};
   for (const [day, value] of Object.entries(input?.multipliers || {})) {
     if (/^[0-6]$/.test(day)) { const n = num(value, 1, 10, false); if (n > 1) multipliers[day] = n; }
@@ -498,9 +501,13 @@ async function autoCandidates(r, kind) {
   const recent=(c,k,days)=>logs.some(m=>m.customer_id===c.id&&m.kind===k&&now-new Date(m.created_at)<days*86400000);
   let selected=[];
   if(kind==="winback") selected=customers.filter(c=>c.consent&&c.wa_confirmed_at&&!c.opted_out&&c.visits>=1&&c.last_visit&&now-new Date(c.last_visit)>Number(r.config?.inactiveDays||30)*86400000&&!recent(c,"winback",30));
+  else if(kind==="comeback"){
+    const days=Number(r.config?.comebackDays||8);
+    selected=customers.filter(c=>c.consent&&c.wa_confirmed_at&&!c.opted_out&&c.visits>=1&&c.last_visit&&now-new Date(c.last_visit)>days*86400000&&!recent(c,"comeback",days));
+  }
   else if(kind==="weakday"){
-    // Dias fracos = os dias com pontos em dobro (config.multipliers). Só roda nesses dias; no máximo 1 aviso por semana por cliente.
-    const weak=Object.keys(r.config?.multipliers||{}).map(Number);
+    const configuredWeak=Array.isArray(r.config?.weakDays)?r.config.weakDays.map(Number):null;
+    const weak=configuredWeak&&configuredWeak.length?configuredWeak:Object.keys(r.config?.multipliers||{}).map(Number);
     if(!weak.includes(new Date(now.toLocaleString("en-US",{timeZone:tz})).getDay())) return [];
     selected=customers.filter(c=>c.consent&&c.wa_confirmed_at&&!c.opted_out&&c.visits>=1&&!recent(c,"weakday",7));
   }
